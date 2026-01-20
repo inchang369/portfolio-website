@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { Github, Linkedin, Mail, ExternalLink, ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -102,11 +103,14 @@ export default function Portfolio() {
             </div>
           </div>
 
-          <div className="relative h-96 bg-gradient-to-br from-primary/20 to-accent/10 rounded-2xl border border-border flex items-center justify-center">
-            <div className="text-center">
-              <div className="text-6xl font-bold text-primary/50">{'< />'}</div>
-              <p className="text-muted-foreground mt-4">Backend Developer Portfolio</p>
-            </div>
+          <div className="relative h-96 rounded-2xl border border-border overflow-hidden group">
+            <Image
+              src="/profile-picture.jpg"
+              alt="Phork Soksan - Backend Developer"
+              fill
+              className="object-cover group-hover:scale-105 transition-transform duration-300"
+              priority
+            />
           </div>
         </div>
       </section>
