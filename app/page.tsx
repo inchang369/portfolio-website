@@ -34,6 +34,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { TiltCard } from '@/components/tilt-card'
 import { ThreeCanvas } from '@/components/three-canvas'
+import { sendContactMessage } from './actions'
 
 function SakuraBackground() {
   const [petals, setPetals] = useState<Array<{ id: number; left: string; delay: string; duration: string; swayDelay: string }>>([])
@@ -174,11 +175,20 @@ export default function Portfolio() {
       return
     }
     setIsSubmitting(true)
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1200))
-    toast.success(`Message sent successfully! Thanks for reaching out, ${contactForm.name}.`)
-    setContactForm({ name: '', email: '', message: '' })
-    setIsSubmitting(false)
+    
+    try {
+      const response = await sendContactMessage(contactForm.name, contactForm.email, contactForm.message)
+      if (response.success) {
+        toast.success(`Message sent successfully! Thanks for reaching out, ${contactForm.name}.`)
+        setContactForm({ name: '', email: '', message: '' })
+      } else {
+        toast.error(response.message || 'Failed to send message.')
+      }
+    } catch (error) {
+      toast.error('An unexpected error occurred. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const experiences = [
@@ -228,7 +238,7 @@ export default function Portfolio() {
       <div className="absolute -bottom-40 right-10 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[150px] pointer-events-none animate-blob" />
 
       {/* Navigation */}
-      <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl bg-background/60 backdrop-blur-md border border-border/80 rounded-full py-3 px-6 flex justify-between items-center z-50 shadow-md">
+      <nav className="fixed top-4 left-1/2 -translate-x-1/2 w-[95%] md:w-[90%] max-w-4xl bg-background/60 backdrop-blur-md border border-border/80 rounded-full py-3 px-4 md:px-6 flex justify-between items-center z-50 shadow-md">
         <div className="flex items-center gap-2">
           <div className="h-2 w-2 rounded-full bg-primary animate-ping" />
           <span className="font-mono font-bold tracking-tight text-lg text-primary">soksan.dev</span>
@@ -349,7 +359,7 @@ export default function Portfolio() {
             {/* Terminal Scroll Console */}
             <div className="flex-1 overflow-y-auto max-h-[220px] space-y-2 pr-2 text-primary">
               {terminalLogs.map((log, index) => (
-                <div key={index} className="whitespace-pre-wrap leading-relaxed text-xs">
+                <div key={index} className="whitespace-pre-wrap break-all md:break-words leading-relaxed text-xs">
                   {log.startsWith('soksan@backend-cli') ? (
                     <span>
                       <span className="text-primary-foreground font-semibold">soksan@backend-cli</span>
